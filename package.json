@@ -18,9 +18,9 @@
     "electron-builder": "25.1.8"
   },
   "build": {
-    "appId": "com.maikon.minisk.pc",
-    "productName": "Mini SK",
-    "executableName": "Mini-SK",
+    "appId": "com.maikon.minisk.pc.nteste12250433",
+    "productName": "Mini SK (teste 12250433)",
+    "executableName": "Mini-SK-nteste12250433",
     "directories": {
       "output": "release"
     },
@@ -42,12 +42,13 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Mini SK",
-      "artifactName": "Mini-SK-Instalar.exe",
+      "shortcutName": "Mini SK (teste 12250433)",
+      "artifactName": "Mini-SK-nteste12250433-Instalar.exe",
       "include": "electron/instalar.nsh"
     },
     "portable": {
-      "artifactName": "Mini-SK-sem-instalar.exe"
+      "artifactName": "Mini-SK-nteste12250433-sem-instalar.exe"
     }
-  }
+  },
+  "portaDoPrograma": 10185
 }
