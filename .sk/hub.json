@@ -220,11 +220,18 @@
       "icone": ""
     },
     {
+      "path": "app/ferramentas/um-por-um.html",
+      "nome": "SK Um por Um",
+      "desc": "",
+      "on": false,
+      "icone": ""
+    },
+    {
       "path": "app/index.html",
       "nome": "Mini SK",
       "desc": "",
       "on": true,
-      "icone": "app/icons/icon.svg"
+      "icone": "app/icons/icon-192.png"
     },
     {
       "path": "electron/navegador.html",

@@ -56,7 +56,8 @@
       .replace(/^export\s+/gm, '');
   }
 
-  function page(st) {
+  function page(st) { const d = page0(st); return st.mode === 'python' ? d : comBanco(st, d); }
+  function page0(st) {
     if (st.mode === 'react') {
       return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + SHIM +
         '<script src="' + CDN.react + '"><\/script><script src="' + CDN.reactDom + '"><\/script><script src="' + CDN.babel + '"><\/script></head><body><div id="root"></div>' +
@@ -88,6 +89,13 @@
       '<style>' + st.css + '</style></head><body>' + h + '<script>' + esc(st.js) + '<\/script></body></html>';
   }
   // Versão para baixar ou mandar para o projeto (sem o "espião" do console)
+  // 🗄 Banco + 🔐 Cofre: entra sozinho quando o código usa SKBanco / SKCofre
+  function comBanco(st, d) {
+    const cod = (st.html || '') + (st.js || '') + (st.jsx || '');
+    if (!window.SK_BANCO_SRC || !/SKBanco|SKCofre/.test(cod) || /sk-banco\.js/.test(cod)) return d;
+    const tag = '<script>' + esc(window.SK_BANCO_SRC) + '<\/script>';
+    return /<\/head>/i.test(d) ? d.replace(/<\/head>/i, tag + '</head>') : tag + d;
+  }
   function cleanPage(st) { return page(st).split(SHIM).join(''); }
 
   function detectMode(code) {
@@ -116,6 +124,7 @@
         '<button class="btn" id="pg-full" title="Tela cheia">⛶</button>' +
         '<button class="btn" id="pg-save">💾 Salvar</button>' +
         '<button class="btn" id="pg-new" title="Começar do zero">＋ Novo</button>' +
+        '<button class="btn" id="pg-banco" title="Banco (tabelas fixas) + Cofre para os seus apps: funciona aqui, no PWA e no APK">🗄 Banco</button>' +
       '</div>' +
       '<div class="pg-frame-wrap"><iframe id="pg-frame" title="Resultado" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe></div>' +
       '<div class="pg-con" id="pg-con" aria-live="polite"></div>' +
@@ -128,7 +137,7 @@
         '<input type="file" id="pg-file" accept=".html,.htm,.jsx,.tsx,.js,.py,.txt" hidden>' +
       '</div></details>' +
       '<div class="pg-saved"><div class="pg-saved-h"><b>💾 Salvos <span class="muted small" id="pg-count"></span></b><input class="inp" id="pg-q" placeholder="Procurar…" aria-label="Procurar nos salvos"></div>' +
-        '<div class="pg-bar"><button class="btn small" id="pg-many" title="Vários .html, ou o .zip da cópia de segurança: volta tudo, sem apagar o que já tem">⤒ Importar / restaurar cópia</button><button class="btn small" id="pg-backup" title="Baixa todos os salvos num .zip">⤓ Cópia de segurança</button><button class="btn small" id="pg-drive" title="Manda a cópia de segurança para o Drive (Compartilhar)">📤 Drive</button></div>' +
+        '<div class="pg-bar"><button class="btn small" id="pg-many" title="Vários .html, ou o .zip da cópia de segurança: volta tudo, sem apagar o que já tem">⤒ Importar / restaurar cópia</button><button class="btn small" id="pg-backup" title="Baixa todos os salvos num .zip">⤓ Cópia de segurança</button><button class="btn small" id="pg-drive" title="Manda a cópia de segurança para o Drive (Compartilhar)">📤 Drive</button><button class="btn small" id="pg-nuvem" title="Guarda todos os salvos no seu GitHub privado (não ocupa o aparelho)">☁️ Backup na nuvem</button><button class="btn small" id="pg-nuvem-volta" title="Traz de volta o último backup do Playground que está na nuvem">☁️ Trazer da nuvem</button></div>' +
         '<input type="file" id="pg-many-file" multiple accept=".html,.htm,.jsx,.tsx,.py,.zip,.json" hidden>' +
         '<div id="pg-list"></div></div>';
 
@@ -178,7 +187,11 @@
     $('#pg-many-file').onchange = async (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; if (fl.length) await importMany(fl); };
     $('#pg-backup').onclick = backup;
     $('#pg-drive').onclick = () => backup(true);
+    $('#pg-nuvem').onclick = () => backup('nuvem').catch((e) => SK.toast('☁️ ' + e.message, 'error'));
+    $('#pg-nuvem-volta').onclick = trazerDaNuvem;
     $('#pg-list').onclick = onListClick;
+    $('#pg-banco').onclick = () => SK.bancoApps ? SK.bancoApps.painel() : SK.toast('Banco não carregou.', 'warn');
+    if ($('#pg-many')) { const b = document.createElement('button'); b.className = 'btn small'; b.id = 'pg-arrumar'; b.textContent = '🏷 Arrumar nomes'; b.title = 'Nome aleatório vira o nome de dentro do código; tira os repetidos iguaizinhos'; b.onclick = arrumarSalvos; $('#pg-many').after(b); }
 
     window.addEventListener('message', (e) => {
       const d = e.data; if (!d || !d.skPlay) return;
@@ -259,16 +272,23 @@
   }
   // ── Importar vários e cópia de segurança ───────────────────────────────────
   const CODE_RE = /\.(html?|jsx|tsx|py)$/i;
+  let renomeados = [];
   function recFromText(t, name) {
     const ext = (name.split('.').pop() || '').toLowerCase();
     const m = ext === 'py' ? 'python' : /^(jsx|tsx)$/.test(ext) ? 'react' : 'html';
-    const rec = Object.assign(fresh(), { id: SK.uid(), title: name.replace(/\.[^.]+$/, ''), mode: m, updated: Date.now() });
+    let title = name.split('/').pop().replace(/\.[^.]+$/, '');
+    const sug = window.SKNome && SKNome.sugerir(name, t);
+    if (sug) { renomeados.push(title + ' → ' + sug.titulo + ' (' + sug.de + ')'); title = sug.titulo; }
+    const rec = Object.assign(fresh(), { id: SK.uid(), title, mode: m, updated: Date.now() });
     if (m === 'html') { rec.html = t; rec.css = ''; rec.js = ''; } else rec[TABS[m][0]] = t;
     return rec;
   }
   const sameAs = (a, b) => a.title === b.title && a.mode === b.mode && a.html === b.html && a.jsx === b.jsx && a.python === b.python;
+  // mesmo código (mesmo com outro nome) = repetido
+  const corpo = (x) => x.mode === 'python' ? x.python : x.mode === 'react' ? x.jsx : (x.html || '') + '\u0000' + (x.css || '') + '\u0000' + (x.js || '');
+  const marca = (x) => x.mode + ':' + (window.SKNome ? SKNome.marca(corpo(x)) : corpo(x));
   async function importMany(files) {
-    const found = [];
+    const found = []; renomeados = [];
     const take = (name, bytes) => {
       if (/(^|\/)(__MACOSX|node_modules|\.git)\//.test(name)) return;
       if (/(^|\/)playground-salvos\.json$/i.test(name)) {
@@ -298,12 +318,15 @@
       // igualzinho ao que já tem: pula · mesmo código, mas mudado: entra como cópia (nada daqui some)
       const semSufixo = (y) => Object.assign({}, y, { title: String(y.title || '').replace(/ \(do backup\)$/, '') });
       if (list.some((y) => sameAs(semSufixo(y), x)) || found.indexOf(x) !== found.findIndex((z) => sameAs(z, x))) { skip++; continue; }
+      const mx = marca(x);
+      if (list.some((y) => marca(y) === mx) || found.indexOf(x) !== found.findIndex((z) => marca(z) === mx)) { skip++; renomeados = renomeados.filter((r) => !r.endsWith('→ ' + x.title)); continue; }
       if (!x.id) x.id = SK.uid();
       else if (list.some((y) => y.id === x.id)) { x.id = SK.uid(); x.title = (x.title || 'código') + ' (do backup)'; copias++; }
       list.push(x); add++;
     }
     if (!found.length) return SK.toast('Não achei nenhum .html, .jsx, .tsx ou .py ali.', 'warn');
     await persistList(); renderList();
+    if (renomeados.length) setTimeout(() => SK.toast('🏷 ' + renomeados.length + ' com nome aleatório ganharam o nome de dentro do código:\n' + renomeados.slice(0, 8).join('\n') + (renomeados.length > 8 ? '\n…' : ''), 'ok'), 2600);
     SK.toast(add ? '✅ ' + add + ' código(s) voltaram para os Salvos' + (copias ? ' (' + copias + ' como cópia "do backup", porque o daqui estava diferente)' : '') + (skip ? ' · ' + skip + ' já estavam aqui iguaizinhos' : '') : '✅ Todos os ' + skip + ' código(s) desse backup já estão aqui, iguaizinhos. Nada a trazer.', 'ok');
   }
   async function backup(paraDrive) {
@@ -319,11 +342,35 @@
     entries.push({ name: 'LEIA-ME.txt', data: enc.encode('Cópia de segurança dos Salvos do Playground (Mini SK).\n\nPara voltar tudo: no Playground, toque em "⤒ Importar vários" e escolha este .zip.\nA pasta "codigos" tem cada código como arquivo, para abrir em qualquer lugar.\n') });
     const zip = await SK.zip.write(entries);
     const nomeZip = 'playground-salvos-' + new Date().toISOString().slice(0, 10) + '.zip';
+    if (paraDrive === 'nuvem') { // 17/12: ☁️ para o GitHub privado (o mesmo backup do jurídico)
+      if (!window.SKBackup) return SK.toast('O backup na nuvem não carregou.', 'error');
+      if (!tokenOk()) return;
+      SK.toast('☁️ mandando ' + list.length + ' código(s)…', 'ok');
+      const r = await SKBackup.guardar(entries.map((e) => new File([e.data], e.name)), 'playground-mini-sk', 'Mini SK', () => {});
+      SK.toast('☁️ Guardado na nuvem: ' + list.length + ' código(s) (' + r.pasta.split('/').pop() + '). Já pode apagar do aparelho.', 'ok'); return;
+    }
     if (paraDrive === true) { await SK.compartilhar(nomeZip, new Blob([zip], { type: 'application/zip' }), 'application/zip'); return; }
     SK.download(nomeZip, zip, 'application/zip');
     SK.toast('⤓ Cópia de segurança com ' + list.length + ' código(s). Guarde no Drive.', 'ok');
   }
 
+  function tokenOk() {
+    let c = {}; try { c = JSON.parse(localStorage.getItem('sk_repo') || '{}'); } catch (e) {}
+    if (c.token) return true;
+    const t = prompt('☁️ Cole aqui o token do GitHub (fica só neste aparelho; nunca cole token em chat):');
+    if (!t || !t.trim()) return false;
+    c.token = t.trim(); c.repo = c.repo || 'sk-dados'; try { localStorage.setItem('sk_repo', JSON.stringify(c)); } catch (e) {} return true;
+  }
+  async function trazerDaNuvem() {
+    if (!window.SKBackup || !tokenOk()) return;
+    try {
+      const l = (await SKBackup.listar()).filter((n) => /playground/i.test(n));
+      if (!l.length) return SK.toast('Ainda não tem backup do Playground na nuvem.', 'warn');
+      SK.toast('☁️ trazendo ' + l[0].split('_').slice(0, 2).join(' ') + '…', 'ok');
+      const r = await SKBackup.abrirBackup(l[0], () => {});
+      await importMany([new File([r.zip], 'playground-nuvem.zip', { type: 'application/zip' })]);
+    } catch (e) { SK.toast('☁️ ' + e.message, 'error'); }
+  }
   function renderList() {
     const box = el.querySelector('#pg-list'); if (!box) return;
     const cnt = el.querySelector('#pg-count'); if (cnt) cnt.textContent = list.length ? '(' + list.length + ')' : '';
@@ -380,5 +427,23 @@
   // A nuvem juntou os Salvos de outro aparelho: relê a lista
   SK.on('play-reload', async () => { try { const l = await SK.db.get('kv', KEY_LIST); if (Array.isArray(l)) { list = l; if (el) renderList(); } } catch {} });
 
-  SK.playground = { build, run, page, detectMode, get state() { return S; } };
+  // 🏷 arruma os Salvos que já estão aqui: nome aleatório → nome de dentro; tira os iguaizinhos
+  async function arrumarSalvos() {
+    if (!list.length) return SK.toast('Nada salvo ainda.', 'warn');
+    const vistos = new Map(), tirar = [], mud = [];
+    for (const x of list.slice().sort((a, b) => a.updated - b.updated)) {
+      const k = marca(x); if (vistos.has(k)) { tirar.push(x); continue; } vistos.set(k, x);
+      const ext = x.mode === 'python' ? '.py' : x.mode === 'react' ? '.jsx' : '.html';
+      const sug = window.SKNome && SKNome.sugerir(x.title + ext, corpo(x)); if (sug) mud.push([x, sug]);
+    }
+    if (!tirar.length && !mud.length) return SK.toast('✅ Os nomes já estão bons e não há repetidos.', 'ok');
+    const msg = (mud.length ? '🏷 Dar nome de dentro do código a ' + mud.length + ':\n' + mud.slice(0, 10).map(([x, s]) => '• ' + x.title + ' → ' + s.titulo).join('\n') + '\n\n' : '') +
+      (tirar.length ? '🗑 Tirar ' + tirar.length + ' repetido(s) igualzinho(s) (fica o mais antigo):\n' + tirar.slice(0, 10).map((x) => '• ' + x.title).join('\n') : '');
+    if (!(await SK.confirm(msg, { okText: 'Arrumar' }))) return;
+    mud.forEach(([x, s]) => { x.title = s.titulo; });
+    list = list.filter((x) => !tirar.includes(x));
+    await persistList(); renderList();
+    SK.toast('🏷 Pronto: ' + mud.length + ' renomeado(s), ' + tirar.length + ' repetido(s) tirado(s).', 'ok');
+  }
+  SK.playground = { build, run, page, detectMode, carregar: (t, n) => loadText(t, n), arrumarSalvos, get state() { return S; } };
 })(window.SK);

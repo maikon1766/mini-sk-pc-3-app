@@ -1,7 +1,7 @@
-// service-worker.js — gerado pelo Mini SK em 11/12/2026, 20:07:25
+// service-worker.js — gerado pelo Mini SK em 25/12/2026, 01:32:30
 // Não precisa mexer: ele guarda sozinho o que o app usa.
 const PREFIXO = 'sk-mini-sk-pc-3-';
-const CACHE = PREFIXO + 'mxjlj1u3';
+const CACHE = PREFIXO + 'my2hv6jh';
 // Lista feita automaticamente (para funcionar sem internet logo após instalar)
 const GUARDAR = [
   "./",
@@ -37,7 +37,9 @@ const GUARDAR = [
   "./app/ferramentas/laboratorio-visual.html",
   "./app/ferramentas/mapeador.html",
   "./app/ferramentas/meu-projeto.html",
+  "./app/ferramentas/montar.py",
   "./app/ferramentas/passo-a-passo-neon.html",
+  "./app/ferramentas/um-por-um.html",
   "./app/icons/apple-touch-icon.png",
   "./app/icons/icon-16.png",
   "./app/icons/icon-32.png",
@@ -125,7 +127,12 @@ const GUARDAR = [
   "./app/js/98g-tudo.js",
   "./app/js/98h-suas.js",
   "./app/js/98i-oficina.js",
+  "./app/js/98j-banco-playground.js",
+  "./app/js/98k-versao-pronta.js",
+  "./app/js/98l-juntar.js",
   "./app/js/99-app.js",
+  "./app/js/99b-ia-flutuante.js",
+  "./app/js/99c-criar-com-ia.js",
   "./app/js/lib/acorn.min.js",
   "./app/js/lib/banco-kit.js",
   "./app/js/lib/cofre-arquivo.js",
@@ -133,9 +140,11 @@ const GUARDAR = [
   "./app/js/lib/ferr-embutidas.js",
   "./app/js/lib/guia-maikon.js",
   "./app/js/lib/jszip.min.js",
+  "./app/js/lib/junto-app-src.js",
   "./app/js/lib/lab/30-analise.js",
   "./app/js/lib/lab/50-comparar.js",
   "./app/js/lib/nacl-fast.min.js",
+  "./app/js/lib/nome-por-dentro.js",
   "./app/js/lib/oficina-motor.js",
   "./app/js/lib/picotador/00-base.js",
   "./app/js/lib/picotador/10-ler.js",
@@ -144,15 +153,21 @@ const GUARDAR = [
   "./app/js/lib/plano-core.js",
   "./app/js/lib/ponte-termux.cjs.txt",
   "./app/js/lib/receita-core.js",
+  "./app/js/lib/receitas-guardar.js",
+  "./app/js/lib/receitas-leitor.js",
   "./app/js/lib/receitas-prontas.js",
   "./app/js/lib/saldo-comum.js",
   "./app/js/lib/selar.js",
+  "./app/js/lib/sk-backup.js",
+  "./app/js/lib/sk-banco-src.js",
+  "./app/js/lib/sk-banco.js",
   "./app/js/lib/suas/comparador.js",
   "./app/js/lib/suas/corretor.js",
   "./app/js/lib/suas/faxina.js",
   "./app/js/lib/suas/laboratorio.js",
   "./app/js/lib/suas/lista.js",
   "./app/js/lib/suas/organizador.js",
+  "./app/js/lib/tabelas-apps-sql.js",
   "./app/js/lib/voz-conversa.js",
   "./app/js/tema.js",
   "./app/LEIA-ME.md",

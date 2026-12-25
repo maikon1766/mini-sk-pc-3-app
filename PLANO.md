@@ -1,27 +1,28 @@
 # 📋 Plano do projeto: mini-sk-pc (3)
 
-_Gerado em 11/12/2026, 20:06:13 — sem IA, lendo os arquivos._
+_Gerado em 25/12/2026, 01:32:14 — sem IA, lendo os arquivos._
 
 ## 📊 Visão geral
 | Item | Valor |
 |---|---|
-| Arquivos | 153 |
-| Linhas | 35.322 |
-| Telas/páginas | 33 |
+| Arquivos | 169 |
+| Linhas | 37.994 |
+| Telas/páginas | 35 |
 | Rotas do backend | 3 |
-| Chamadas do app | 1 |
+| Chamadas do app | 4 |
 | Tabelas do banco | 0 |
 | Variáveis de ambiente | 10 |
 
-**Linguagens:** JavaScript (108), HTML (33), Outros (3), Markdown (3), Imagem (2), JSON (2), YAML (1), CSS (1)
+**Linguagens:** JavaScript (121), HTML (35), Outros (3), Markdown (3), Imagem (2), JSON (2), YAML (1), CSS (1), Python (1)
 
 ## 💡 O que fazer (em ordem)
-1. 🧹 Tirar a Replit de 31 arquivo(s) (🏗️ Preparar → Fazer tudo)
+1. 🧹 Tirar a Replit de 36 arquivo(s) (🏗️ Preparar → Fazer tudo)
 2. 🖥️ O projeto tem backend próprio: para funcionar fora da Replit ele precisa ficar ligado num servidor (Render, Railway, Vercel) ou virar funções
 3. 🔐 Criar um .env.example com: BASE_PATH, DADOS_EM, FAXINA_CODIGO, FAXINA_PORTA, GITHUB_STEP_SUMMARY, LOCALAPPDATA, PONTE_BASE, PONTE_CODIGO, PONTE_PORTA, TESTE_SAIR (os valores você coloca no servidor, nunca no código)
 
 ## 🚀 Por onde começa
 - `app/index.html`
+- `index.html`
 
 ## ⌨️ Comandos (package.json)
 | Pasta | Comando | O que roda |
@@ -63,8 +64,10 @@ _Gerado em 11/12/2026, 20:06:13 — sem IA, lendo os arquivos._
 | `app/ferramentas/mapeador.html` | app/ferramentas/mapeador.html |
 | `app/ferramentas/meu-projeto.html` | app/ferramentas/meu-projeto.html |
 | `app/ferramentas/passo-a-passo-neon.html` | app/ferramentas/passo-a-passo-neon.html |
+| `app/ferramentas/um-por-um.html` | app/ferramentas/um-por-um.html |
 | `app/index.html` | app/index.html |
 | `electron/navegador.html` | electron/navegador.html |
+| `index.html` | index.html |
 
 ## 🖥️ Rotas do backend
 | Método | Rota | Arquivo |
@@ -77,6 +80,9 @@ _Gerado em 11/12/2026, 20:06:13 — sem IA, lendo os arquivos._
 | Método | Endereço | Onde |
 |---|---|---|
 | POST | `/api/x` | app/js/98b-rotas.js |
+| GET | `/proxy/ia` | app/js/lib/ferr-embutidas.js |
+| GET | `/pc/verificar` | app/js/lib/ferr-embutidas.js |
+| POST | `/pc/preparar-exe` | app/js/lib/ferr-embutidas.js |
 
 ## 🔌 O que falta no backend
 ✅ Tudo que o app chama tem rota no projeto (ou o app não usa servidor).
@@ -124,6 +130,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - api.npms.io
 - api.openai.com
 - api.perplexity.ai
+- api.supabase.com
 - api.x.ai
 - appassets.androidplatform.net
 - cdn.jsdelivr.net
@@ -132,6 +139,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - console.anthropic.com
 - console.groq.com
 - console.x.ai
+- corsproxy.io
 - dev.to
 - discuss.ai.google.dev
 - duckduckgo.com
@@ -154,6 +162,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - pt.wikipedia.org
 - r.jina.ai
 - raw.github.com
+- raw.githubusercontent.com
 - registry.npmjs.org
 - seu-usuario.github.io
 - stuartk.com
@@ -164,6 +173,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - www.npmjs.com
 - www.perplexity.ai
 - xxxx.supabase.co
+- xxxxxxxx.supabase.co
 
 ## 📦 Peças principais (dependências)
 `msedge-tts` · `ws`
@@ -178,6 +188,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - app/js/86d-kits.js
 - app/js/86e-atalhos.js
 - app/js/86i-comandos-cb.js
+- app/js/87-banco.js
 - app/js/87b-esquema.js
 - app/js/87c-ferramentas.js
 - app/js/87d-ferr-projeto.js
@@ -191,15 +202,19 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 - app/js/97d-faxina.js
 - app/js/98g-tudo.js
 - app/js/98i-oficina.js
+- app/js/99c-criar-com-ia.js
 - app/js/lib/expo-core.js
 - app/js/lib/ferr-embutidas.js
 - app/js/lib/guia-maikon.js
+- app/js/lib/nome-por-dentro.js
 - app/js/lib/plano-core.js
 - app/js/lib/receita-core.js
 - app/js/lib/receitas-prontas.js
+- app/js/lib/sk-backup.js
 - app/js/lib/suas/comparador.js
 - app/js/lib/suas/faxina.js
 - app/js/lib/suas/laboratorio.js
+- app/js/lib/tabelas-apps-sql.js
 
 ## 🔁 Roteiro para recriar fora da Replit
 1. Importar o projeto no Mini SK e tocar em 🏗️ Preparar → ✅ Fazer tudo (tira a Replit, cria os arquivos que faltam).
@@ -248,7 +263,9 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  ├─ laboratorio-visual.html
 │  │  ├─ mapeador.html
 │  │  ├─ meu-projeto.html
-│  │  └─ passo-a-passo-neon.html
+│  │  ├─ montar.py
+│  │  ├─ passo-a-passo-neon.html
+│  │  └─ um-por-um.html
 │  ├─ 📁 icons/
 │  │  ├─ icon-192.png
 │  │  └─ icon-512.png
@@ -276,14 +293,22 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  │  ├─ ferr-embutidas.js
 │  │  │  ├─ guia-maikon.js
 │  │  │  ├─ jszip.min.js
+│  │  │  ├─ junto-app-src.js
 │  │  │  ├─ nacl-fast.min.js
+│  │  │  ├─ nome-por-dentro.js
 │  │  │  ├─ oficina-motor.js
 │  │  │  ├─ plano-core.js
 │  │  │  ├─ ponte-termux.cjs.txt
 │  │  │  ├─ receita-core.js
+│  │  │  ├─ receitas-guardar.js
+│  │  │  ├─ receitas-leitor.js
 │  │  │  ├─ receitas-prontas.js
 │  │  │  ├─ saldo-comum.js
 │  │  │  ├─ selar.js
+│  │  │  ├─ sk-backup.js
+│  │  │  ├─ sk-banco-src.js
+│  │  │  ├─ sk-banco.js
+│  │  │  ├─ tabelas-apps-sql.js
 │  │  │  └─ voz-conversa.js
 │  │  ├─ 00-core.js
 │  │  ├─ 00c-ferr-dentro.js
@@ -354,7 +379,12 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  │  ├─ 98g-tudo.js
 │  │  ├─ 98h-suas.js
 │  │  ├─ 98i-oficina.js
+│  │  ├─ 98j-banco-playground.js
+│  │  ├─ 98k-versao-pronta.js
+│  │  ├─ 98l-juntar.js
 │  │  ├─ 99-app.js
+│  │  ├─ 99b-ia-flutuante.js
+│  │  ├─ 99c-criar-com-ia.js
 │  │  └─ tema.js
 │  ├─ 📁 lib/
 │  │  └─ jszip.min.js
@@ -375,6 +405,7 @@ _Só os nomes. Os valores (chaves, senhas) nunca vão no código nem no GitHub._
 │  ├─ terminal.cjs
 │  └─ voz.cjs
 ├─ .gitignore
+├─ index.html
 ├─ LEIA-ME.md
 └─ package.json
 ```

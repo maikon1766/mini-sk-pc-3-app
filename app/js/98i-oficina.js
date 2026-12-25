@@ -43,6 +43,7 @@
     const f = SK.pref.get('of:filtros', {});
     el.innerHTML = card('<b>⚖️ Organizar processo</b><p class="small muted">PDF (um ou vários), Word, .txt — ou cole o texto. Fica só no aparelho.</p>' +
       '<input type="file" id="of-ent" multiple accept=".pdf,.docx,.txt,.md,.html" hidden><button class="btn primary" id="of-esc" style="width:100%">📂 Escolher o processo</button>' +
+      '<button class="btn" id="of-proc-rc" style="width:100%;margin-top:6px"' + (procArqs ? '' : ' hidden') + '>🐍 Rodar uma receita neste processo (resumir, juntar PDFs, as suas…)</button>' +
       '<details style="margin-top:6px"><summary class="small muted">✍️ ou colar o texto</summary><textarea id="of-txt" style="width:100%;min-height:100px"></textarea><button class="btn" id="of-usar">Usar o texto colado</button></details><p class="small" id="of-st"></p>') +
       card('<b>🧹 Limpeza (desligue o que não quiser)</b>' + FILTROS.map(([k, n]) => '<label style="display:flex;gap:8px;padding:3px 0;font-size:14px"><input type="checkbox" data-f="' + k + '"' + (f[k] === false ? '' : ' checked') + '>' + n + '</label>').join('') +
         '<b style="display:block;margin-top:8px">✂️ Minhas frases para tirar</b><p class="small muted">Uma por linha — tira só a frase, nunca a linha inteira.</p><textarea id="of-frases" style="width:100%;min-height:60px">' + E((f.frases || []).join('\n')) + '</textarea><button class="btn" id="of-rodar" style="width:100%">⚙️ Organizar de novo</button>') +
@@ -51,10 +52,12 @@
     el.querySelector('#of-esc').onclick = () => el.querySelector('#of-ent').click();
     el.querySelector('#of-ent').onchange = async (e) => {
       const fs = [...e.target.files]; if (!fs.length) return; e.target.value = ''; nomeProc = fs[0].name.replace(/\.\w+$/, ''); st('⏳ Lendo…');
+      procArqs = []; for (const f of fs) procArqs.push({ name: f.name, u8: new Uint8Array(await f.arrayBuffer()) }); el.querySelector('#of-proc-rc').hidden = false;
       try { paginas = await OF.lerArquivos(fs, st); st('✅ ' + paginas.length + ' página(s).'); organizar(el); } catch (x) { st('❌ ' + E(x.message)); }
     };
     el.querySelector('#of-usar').onclick = () => { const t = el.querySelector('#of-txt').value; if (!t.trim()) return; nomeProc = 'texto-colado'; paginas = [{ arq: 'texto', n: 1, texto: t }]; organizar(el); };
     el.querySelector('#of-rodar').onclick = () => organizar(el);
+    el.querySelector('#of-proc-rc').onclick = () => { if (!procArqs) return; pendente = procArqs; abrir('receitas'); };
     el.addEventListener('change', (e) => { if (e.target.dataset.f && paginas.length) organizar(el); });
     if (res) pintarRes(el);
   }
@@ -93,20 +96,64 @@
 
   // ───────────── 🐍 RECEITAS ─────────────
   const terminalLigado = () => !!(SK.termux && (SK.termux.ligado || window.miniskPC));
-  function telaReceitas(el) {
-    const L = window.SK_RECEITAS_PRONTAS || [];
-    el.innerHTML = card('<b>🐍 Receitas (sem IA)</b><p class="small muted">' + (terminalLigado() ? '✅ Terminal ligado: ▶ roda no terminal de verdade (' + (window.miniskPC ? 'PC' : 'Termux') + '). O resultado vai para a pasta <b>saida/</b> do projeto.' : '⌨️ Terminal desligado: as 📱💻 rodam aqui no navegador. Para usar o terminal: ligue o Termux (ou use o Mini SK do PC).') + '</p>' +
-      '<label class="small"><input type="radio" name="of-ent" value="projeto" checked> Usar o <b>projeto aberto</b> como entrada</label><br><label class="small"><input type="radio" name="of-ent" value="arquivo"> Escolher um <b>arquivo</b> (PDF, .zip…)</label>') +
-      L.map((r, i) => card('<b>' + E(r.nome) + '</b> <span class="small muted">' + (r.onde === 'ambos' ? '📱💻' : '💻 só terminal') + '</span><p class="small muted">' + E(r.desc) + '</p><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-        (terminalLigado() ? '<button class="btn primary" data-t="' + i + '">⌨️ Rodar no terminal</button>' : '') + (r.onde === 'ambos' ? '<button class="btn' + (terminalLigado() ? '' : ' primary') + '" data-n="' + i + '">▶ Rodar aqui</button>' : '') +
-        '<button class="btn" data-d="' + i + '">⬇ .py</button></div>')).join('') +
+  // ── 📁 receitas suas (da IA, da Monica, do AI Studio) — ficam no aparelho ──
+  let minhas = null, procArqs = null, pendente = null;
+  async function lerMinhas() { if (minhas) return minhas; try { minhas = (await SK.db.get('kv', 'of:receitas')) || []; } catch (e) { minhas = []; } return minhas; }
+  async function gravarMinhas() { try { await SK.db.put('kv', minhas, 'of:receitas'); try { window.SKReceitasGuardar && SKReceitasGuardar.auto(minhas); } catch (x) {} } catch (e) { SK.toast('Não consegui guardar: ' + e.message, 'error'); } }
+  const kDe = (r) => r.id && /^pr-/.test(r.id) ? r.id.slice(3) : String(r.nome || 'receita').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase().slice(0, 40) || 'receita';
+  const EXTT = { py: '.py', sh: '.sh', js: '.js', bat: '.bat', ps1: '.ps1' };
+  const extDe = (n) => ((/\.([a-z0-9]+)$/i.exec(n || '') || [])[1] || '').toLowerCase();
+  const serve = (aceita, arqs) => !!aceita && arqs.some((a) => aceita.split(',').map((x) => x.trim().replace(/^\./, '').toLowerCase()).includes(extDe(a.name)));
+  const usaArquivo = (code) => /\bescolher\(|\bpegar_projeto\(|SK_ESCOLHIDOS|sys\.argv\[1\]|askopenfilename/.test(String(code).replace(/^\s*def \w+\(.*$/gm, ''));
+  async function trazerReceitas(lotes) {
+    if (!window.SKReceitasLer) return SK.toast('O leitor de receitas não carregou.', 'error');
+    let tudo = [], ruins = [];
+    for (const [t, n] of lotes) { try { const r = SKReceitasLer(t, n); r.length ? (tudo = tudo.concat(r)) : ruins.push(n || 'texto colado'); } catch (x) { ruins.push((n || 'texto colado') + ' (' + x.message + ')'); } }
+    if (!tudo.length) return SK.toast('Não achei receita' + (ruins.length ? ' em: ' + ruins.join(' · ') : '') + '.', 'warn');
+    const j = SKReceitasJuntar(await lerMinhas(), tudo); minhas = j.lista; await gravarMinhas();
+    SK.toast('📁 ' + j.novas + ' receita(s) nova(s)' + (j.repetidas ? ' · ' + j.repetidas + ' repetida(s) ficaram de fora' : '') + (ruins.length ? ' · não li: ' + ruins.join(', ') : '') + '.', 'ok');
+  }
+  async function telaReceitas(el) {
+    const L = (window.SK_RECEITAS_PRONTAS || []).map((r) => Object.assign({ pronta: 1 }, r)); const M = await lerMinhas();
+    const T = terminalLigado();
+    const bts = (r, i) => '<div style="display:flex;flex-wrap:wrap;gap:6px">' + (T ? '<button class="btn primary" data-t="' + i + '">⌨️ Rodar no terminal</button>' : '') +
+      ((r.pronta ? r.onde === 'ambos' : (r.tipo || 'py') === 'py') ? '<button class="btn' + (T ? '' : ' primary') + '" data-n="' + i + '">▶ Rodar aqui</button>' : '') +
+      '<button class="btn" data-d="' + i + '">⬇</button>' + (r.pronta ? '' : '<button class="btn" data-v="' + i + '">👁</button><button class="btn" data-del="' + i + '">🗑</button>') + '</div>';
+    const TODAS = L.concat(M.map((r) => Object.assign({ minha: 1 }, r)));
+    el.innerHTML = card('<button class="btn primary" id="of-arqprim" style="width:100%;padding:12px;font-weight:700">🎯 Escolher o arquivo → depois a receita</button><p class="small muted" style="margin:6px 0 0">Ex.: escolha o PDF do processo ou o .zip do jurídico e veja todas as receitas que servem para ele.</p><div id="of-arqprim-cx"></div>') +
+      card('<b>📁 Trazer receitas novas</b><p class="small muted">Da IA da Monica, do Gemini, do AI Studio ou do 📜 Colecionador: JSON (até o "torto"), blocos ```python ou arquivos .py/.sh. As repetidas não entram.</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn" id="of-colar">📋 Colar da IA</button><button class="btn" id="of-imp">⬆ Arquivos de receita</button>' + (M.length ? '<button class="btn" id="of-exp">⬇ Pacote (.json)</button>' : '') + '</div><div id="of-colar-cx"></div>') +
+      card('<div id="of-guardar"></div>') +
+      card('<b>🐍 Rodar sobre o quê?</b><p class="small muted">' + (T ? '✅ Terminal ligado (' + (window.miniskPC ? 'PC' : 'Termux') + '): resultado na pasta <b>saida/</b> do projeto.' : '⌨️ Terminal desligado: Python roda aqui no navegador.') + '</p>' +
+        '<label class="small"><input type="radio" name="of-ent" value="projeto" checked> o <b>projeto aberto</b></label><br><label class="small"><input type="radio" name="of-ent" value="arquivo"> um <b>arquivo</b> que eu escolher (PDF, .zip…)</label>') +
+      (M.length ? '<b style="display:block;margin:10px 2px 0">📁 Minhas receitas (' + M.length + ')</b>' + M.map((r, k) => card('<b>' + E(r.nome) + '</b> <span class="small muted">' + E(r.tipo || 'py') + ' · ' + String(r.code).split('\n').length + ' linhas</span>' + (r.desc ? '<p class="small muted">' + E(r.desc) + '</p>' : '') + bts(r, L.length + k) + '<pre data-pre="' + (L.length + k) + '" hidden style="white-space:pre-wrap;font-size:12px;max-height:40vh;overflow:auto"></pre>')).join('') : '') +
+      '<b style="display:block;margin:10px 2px 0">⭐ Receitas prontas (' + L.length + ')</b>' +
+      L.map((r, i) => card('<b>' + E(r.nome) + '</b> <span class="small muted">' + (r.onde === 'ambos' ? '📱💻' : '💻 só terminal') + '</span><p class="small muted">' + E(r.desc) + '</p>' + bts(r, i))).join('') +
       '<div id="of-saida-cx" hidden>' + card('<div style="display:flex;gap:6px;align-items:center"><b id="of-rtit" style="flex:1"></b><button class="btn" id="of-parar">⛔ Parar</button></div><pre id="of-saida" style="background:#0b0f14;color:#cfe3cf;padding:8px;border-radius:8px;font-size:12px;white-space:pre-wrap;max-height:45vh;overflow:auto"></pre><div id="of-rres" style="display:flex;flex-wrap:wrap;gap:6px"></div>') + '</div>';
+    const arqPrim = async (arqs) => {
+      const boas = TODAS.filter((r) => r.pronta ? serve(r.aceita, arqs) : (r.aceita ? serve(r.aceita, arqs) : usaArquivo(r.code)));
+      const outras = TODAS.filter((r) => !boas.includes(r));
+      const it = (r) => { const i = TODAS.indexOf(r), roda = T || (r.pronta ? r.onde === 'ambos' : (r.tipo || 'py') === 'py'); return '<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#333)"><span style="flex:1">' + (r.minha ? '📁 ' : '⭐ ') + E(r.nome) + (roda ? '' : ' <span class="small muted">(só com terminal)</span>') + '</span>' + (roda ? '<button class="btn primary" data-pa="' + i + '">▶ Rodar neste arquivo</button>' : '') + '</div>'; };
+      const cx = el.querySelector('#of-arqprim-cx');
+      cx.innerHTML = '<p><b>🎯 ' + E(arqs.map((a) => a.name).join(', ')) + '</b></p>' + (boas.length ? '<b class="small">✅ Servem para este arquivo (' + boas.length + ')</b>' + boas.map(it).join('') : '<p class="small muted">Nenhuma receita diz que usa este tipo de arquivo.</p>') +
+        (outras.length ? '<details><summary class="small">Outras (' + outras.length + ') — podem não ler arquivo</summary>' + outras.map(it).join('') + '</details>' : '');
+      cx.onclick = (e) => { const b = e.target.closest('[data-pa]'); if (!b) return; const r = TODAS[+b.dataset.pa]; if (T) noTerminal(r, 'arquivo', arqs).catch((x) => SK.toast('⌨️ ' + x.message, 'warn')); else aqui(el, r, arqs); };
+    };
+    el.querySelector('#of-arqprim').onclick = () => escolherArquivos('', arqPrim);
+    if (pendente) { const p = pendente; pendente = null; arqPrim(p); el.querySelector('#of-arqprim-cx').scrollIntoView({ block: 'start' }); }
+    el.querySelector('#of-imp').onclick = () => { const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = '.json,.py,.sh,.js,.bat,.ps1,.txt,.md'; inp.onchange = async () => { const l = []; for (const f of inp.files) l.push([await f.text(), f.name]); await trazerReceitas(l); telaReceitas(el); }; inp.click(); };
+    el.querySelector('#of-colar').onclick = () => { const c = el.querySelector('#of-colar-cx'); if (c.innerHTML) { c.innerHTML = ''; return; } c.innerHTML = '<textarea id="of-colar-t" style="width:100%;min-height:120px;font-family:monospace;font-size:13px" placeholder="Cole aqui o que a IA mandou"></textarea><button class="btn primary" id="of-colar-ok" style="width:100%">⬆ Trazer o que colei</button>'; el.querySelector('#of-colar-ok').onclick = async () => { const t = el.querySelector('#of-colar-t').value; if (!t.trim()) return; await trazerReceitas([[t, '']]); telaReceitas(el); }; el.querySelector('#of-colar-t').focus(); };
+    const ex = el.querySelector('#of-exp'); if (ex) ex.onclick = () => SK.download('minhas-receitas.json', JSON.stringify(M, null, 1), 'application/json');
+    const gd = el.querySelector('#of-guardar'); if (gd && window.SKReceitasGuardar) SKReceitasGuardar.painel(gd, { ler: async () => (await lerMinhas()).slice(), gravar: async (l) => { minhas = l; await gravarMinhas(); return true; }, toast: (t, k) => SK.toast(t, k === 'success' ? 'ok' : k), depois: () => telaReceitas(el) });
     el.onclick = async (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const entrada = (el.querySelector('input[name=of-ent]:checked') || {}).value;
-      if (b.dataset.d) { const r = L[+b.dataset.d]; SK.download(r.id.slice(3) + '.py', r.code); }
-      if (b.dataset.t) noTerminal(L[+b.dataset.t], entrada).catch((x) => SK.toast('⌨️ ' + x.message, 'warn'));
-      if (b.dataset.n) { const r = L[+b.dataset.n]; if (entrada === 'projeto') { if (!precisaProjeto()) return; aqui(el, r, [{ name: (SK.fs.project.name || 'projeto') + '.zip', u8: await zipDoProjeto() }]); } else escolherArquivos(r.aceita, (arqs) => aqui(el, r, arqs)); }
+      const R = (k) => TODAS[+k];
+      if (b.dataset.d) { const r = R(b.dataset.d); SK.download(kDe(r) + (EXTT[r.tipo] || '.py'), r.code); }
+      if (b.dataset.v) { const p = el.querySelector('[data-pre="' + b.dataset.v + '"]'); p.hidden = !p.hidden; p.textContent = R(b.dataset.v).code; }
+      if (b.dataset.del) { const r = R(b.dataset.del); if (await SK.confirm('Apagar a receita "' + r.nome + '"?\nNão dá para desfazer (baixe antes se quiser).', { okText: 'Apagar' })) { minhas = minhas.filter((x) => x.id !== r.id); await gravarMinhas(); telaReceitas(el); } }
+      if (b.dataset.t) noTerminal(R(b.dataset.t), entrada).catch((x) => SK.toast('⌨️ ' + x.message, 'warn'));
+      if (b.dataset.n) { const r = R(b.dataset.n); if (entrada === 'projeto' && !(r.pronta && /\.pdf/.test(r.aceita || '') && !/zip/.test(r.aceita || ''))) { if (!precisaProjeto()) return; aqui(el, r, [{ name: (SK.fs.project.name || 'projeto') + '.zip', u8: await zipDoProjeto() }]); } else escolherArquivos(r.aceita, (arqs) => aqui(el, r, arqs)); }
       if (b.id === 'of-parar') { if (worker) { worker.terminate(); worker = null; out(el, '\n⛔ Parado.\n'); } }
     };
   }
@@ -119,21 +166,26 @@
     inp.onchange = async () => { const a = []; for (const f of inp.files) a.push({ name: f.name, u8: new Uint8Array(await f.arrayBuffer()) }); if (a.length) cb(a); };
     inp.click();
   }
-  async function noTerminal(r, entrada) {
+  async function noTerminal(r, entrada, pre) {
     if (!precisaProjeto()) return;
-    const k = r.id.slice(3);
-    SK.fs.write('receitas/_rodar.py', window.SK_RECEITA_RODAR, { silent: true }); SK.fs.write('receitas/' + k + '.py', r.code, { silent: true });
+    const k = kDe(r), tipo = r.pronta || /^pr-/.test(r.id || '') ? 'py' : (r.tipo || 'py');
+    if (/^(bat|ps1)$/.test(tipo) && !window.miniskPC) throw new Error('esta receita (' + tipo + ') só roda no Windows (Mini SK do PC).');
+    SK.fs.write('receitas/_rodar.py', window.SK_RECEITA_RODAR, { silent: true }); SK.fs.write('receitas/' + k + (EXTT[tipo] || '.py'), r.code, { silent: true });
     let args = '';
     if (entrada === 'projeto' && /\.pdf/.test(r.aceita || '') && !/zip/.test(r.aceita || '')) entrada = 'arquivo'; // receita de processo: precisa do PDF
     if (entrada === 'arquivo') {
-      const arqs = await new Promise((ok) => escolherArquivos(r.aceita, ok));
+      const arqs = pre || await new Promise((ok) => escolherArquivos(r.aceita, ok));
       arqs.forEach((a) => SK.fs.writeRecord('entrada/' + a.name, SK.fs.recordFromBytes('entrada/' + a.name, a.u8)));
       args = 'arquivo ' + arqs.map((a) => JSON.stringify('entrada/' + a.name)).join(' ');
     } else args = 'projeto';
     SK.toast('⏳ Mandando o projeto para o terminal…');
     await SK.termux.mandarProjeto();
-    const cmd = 'python receitas/_rodar.py ' + k + ' ' + args;
-    SK.termux.mandar(window.miniskPC ? cmd + ' || py receitas/_rodar.py ' + k + ' ' + args : cmd);
+    const arqsT = args.replace(/^(projeto|arquivo) ?/, '');
+    if (tipo === 'py') { const cmd = 'python receitas/_rodar.py ' + k + ' ' + args; SK.termux.mandar(window.miniskPC ? cmd + ' || py receitas/_rodar.py ' + k + ' ' + args : cmd); }
+    else if (tipo === 'sh') SK.termux.mandar('bash receitas/' + k + '.sh ' + arqsT);
+    else if (tipo === 'js') SK.termux.mandar('node receitas/' + k + '.js ' + arqsT);
+    else if (tipo === 'bat') SK.termux.mandar('call receitas\\' + k + '.bat ' + arqsT);
+    else SK.termux.mandar('powershell -ExecutionPolicy Bypass -File receitas\\' + k + '.ps1 ' + arqsT);
     fechar();
     SK.toast('⌨️ Rodando no terminal. Quando aparecer "Pronto", abra ⚖️ Oficina → 🐍 e toque ⬆ Trazer — ou use o ⬇ do Termux.', 'ok');
     setTimeout(() => { const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = '⬆ Trazer o resultado (saida/)'; b.style.cssText = 'position:fixed;right:12px;bottom:76px;z-index:60'; b.onclick = async () => { try { await SK.termux.trazer(); SK.toast('⬆ Resultado trazido para o projeto (pasta saida/).', 'ok'); b.remove(); } catch (x) { SK.toast(x.message, 'warn'); } }; document.body.appendChild(b); setTimeout(() => b.remove(), 600000); }, 1500);
@@ -145,8 +197,8 @@
     el.querySelector('#of-saida-cx').scrollIntoView({ behavior: 'smooth' });
     out(el, '📂 ' + arqs.map((a) => a.name).join(', ') + '\n⏳ Preparando o Python (a 1ª vez baixa uns 10 MB)…\n');
     const src = 'importScripts("' + PY + 'pyodide.js");onmessage=async(e)=>{const {code,arqs}=e.data;try{const py=await loadPyodide({indexURL:"' + PY + '"});py.setStdout({batched:(s)=>postMessage({o:s+"\\n"})});py.setStderr({batched:(s)=>postMessage({o:s+"\\n"})});' +
-      'const D="/home/pyodide/Downloads";py.FS.mkdirTree(D);const nomes=[];for(const a of arqs){py.FS.writeFile(D+"/"+a.name,a.u8);nomes.push(D+"/"+a.name);}py.globals.set("_sk_esc",JSON.stringify(nomes));' +
-      'await py.runPythonAsync("import os\\nos.environ[\\"HOME\\"]=\\"/home/pyodide\\"\\nos.chdir(\\"/home/pyodide\\")\\nos.environ[\\"SK_ESCOLHIDOS\\"]=_sk_esc");' +
+      'const D="/home/pyodide/Downloads";py.FS.mkdirTree(D);const nomes=[];for(const a of arqs){py.FS.writeFile(D+"/"+a.name,a.u8);nomes.push(D+"/"+a.name);}py.globals.set("_sk_esc",JSON.stringify(nomes));let _r=nomes.slice(0,1);py.setStdin({stdin:()=>{const v=_r.shift();if(v!=null){postMessage({o:"[respondi: "+v+"]\\n"});return v;}return "";}});' +
+      'await py.runPythonAsync("import os\\nos.environ[\\"HOME\\"]=\\"/home/pyodide\\"\\nos.chdir(\\"/home/pyodide\\")\\nos.environ[\\"SK_ESCOLHIDOS\\"]=_sk_esc\\nimport sys, json\\nsys.argv=[\\"receita.py\\"]+json.loads(_sk_esc)");' +
       'if(/pypdf/.test(code)){postMessage({o:"⏳ Instalando o leitor de PDF (só da 1ª vez)…\\n"});await py.loadPackage("micropip");await py.runPythonAsync("import micropip\\nawait micropip.install(\\"pypdf\\")");}' +
       'let erro=null;try{await py.runPythonAsync(code);}catch(x){const m=String(x&&x.message||x);if(!/SystemExit/.test(m))erro=m;}' +
       'const saida=[];const andar=(d)=>{for(const n of py.FS.readdir(d)){if(n==="."||n==="..")continue;const c=d+"/"+n;if(py.FS.isDir(py.FS.stat(c).mode))andar(c);else if(!nomes.includes(c))saida.push({name:c.slice(D.length+1),u8:py.FS.readFile(c)});}};try{andar(D);}catch(x){}' +
@@ -168,6 +220,7 @@
       const bi = document.createElement('button'); bi.className = 'btn'; bi.textContent = '🤖 Mandar a saída para a IA'; bi.onclick = () => { fechar(); SK.ferramentas.mandarParaIA('Saída da receita ' + r.nome, el.querySelector('#of-saida').textContent.slice(-8000)); }; R.appendChild(bi);
     };
     worker.onerror = (e) => out(el, '\n❌ ' + (e.message || 'Não consegui carregar o Python (sem internet?)') + '\n');
+    if ((r.tipo || 'py') !== 'py' && !r.pronta) { out(el, '❌ Esta receita é ' + r.tipo + ': só roda no terminal.\n'); return; }
     worker.postMessage({ code: r.code, arqs });
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }

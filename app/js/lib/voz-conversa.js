@@ -91,7 +91,7 @@
     return { parar() { ativo = false; clearTimeout(timer); try { rec.stop(); } catch (e) {} } };
   }
 
-  const CSS = '#skv{position:fixed;inset:0;z-index:9850;background:var(--bg,#11151c);color:var(--text,var(--tx,#e7eaf0));display:flex;flex-direction:column;overscroll-behavior:none;padding:max(10px,env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));font-family:system-ui,sans-serif}' +
+  const CSS = '#skv{position:fixed;inset:0;z-index:9850;background:var(--bg,#11151c);color:var(--text,var(--tx,#e7eaf0));display:flex;flex-direction:column;overscroll-behavior:contain;padding:max(10px,env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));font-family:system-ui,sans-serif}' +
     '#skv [hidden]{display:none!important}#skv button.b{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.4);background:transparent;color:inherit;font:inherit;cursor:pointer}' +
     '#skv .tp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#skv .tp b{flex:1;font-size:18px}' +
     '#skv .fala{flex:1;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}' +

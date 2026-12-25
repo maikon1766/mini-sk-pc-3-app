@@ -29,7 +29,7 @@
   const lacreLigado = () => SK.pref.get('lacre', false);
   async function registrarSW() {
     if (!ehSite() || !('serviceWorker' in navigator)) return;
-    try { const reg = await (function(){return new Promise(function(){})})('sw.js' + (lacreLigado() ? '?lacre=1' : '')); reg.update && reg.update().catch(() => {}); } catch (e) { console.warn('sw', e); }
+    try { const reg = await navigator.serviceWorker.register('sw.js' + (lacreLigado() ? '?lacre=1' : '')); reg.update && reg.update().catch(() => {}); } catch (e) { console.warn('sw', e); }
   }
   async function ligarLacre(ligar) {
     SK.pref.set('lacre', !!ligar);

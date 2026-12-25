@@ -181,7 +181,7 @@
     if (document.getElementById('lg-wrap')) return;
     spec = lerSpec();
     w = document.createElement('div'); w.id = 'lg-wrap'; w.className = 'modal-wrap'; w.style.padding = '0';
-    w.innerHTML = '<style>#lg-wrap .lg{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);overscroll-behavior:none}' +
+    w.innerHTML = '<style>#lg-wrap .lg{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);overscroll-behavior:contain}' +
       '#lg-wrap .lg-corpo{flex:1;overflow:auto;padding:10px 12px 40px;overscroll-behavior:contain}#lg-wrap .cx{border:1px solid var(--bd,rgba(127,127,127,.35));border-radius:12px;padding:12px;margin:10px 0}' +
       '#lg-wrap h3{margin:0 0 6px;font-size:17px}#lg-wrap .mut{opacity:.75;font-size:14px;margin:4px 0}#lg-wrap input,#lg-wrap textarea,#lg-wrap select{width:100%;box-sizing:border-box;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--bd,rgba(127,127,127,.45));background:var(--bg2,transparent);color:inherit}' +
       '#lg-wrap .ln{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}#lg-wrap .tb{border-top:1px solid var(--bd,rgba(127,127,127,.3));padding:8px 0}#lg-wrap .tb:first-child{border-top:0}' +
@@ -208,7 +208,7 @@
       '<div class="ln"><button class="btn primary" id="lg-ia">🤖 A IA desenha</button><select id="lg-mod" style="flex:1;min-width:160px"><option value="">📋 ou um modelo pronto…</option>' + Object.entries(MODELOS).map(([k, v]) => '<option value="' + k + '">' + E(v[0]) + '</option>').join('') + '</select></div>' +
       '<div id="lg-m2" class="mut"></div><div id="lg-tabs">' + linhas + '</div>' + (spec.tabelas.length ? '<details><summary class="mut">Ver o comando (SQL)</summary><pre>' + E(sqlTexto(spec)) + '</pre><button class="btn small" id="lg-copia">📋 Copiar o SQL</button></details>' : '') + '</div>' +
       '<div class="cx"><h3>3 · 🔑 Criar no banco</h3><p class="mut">Usa o endereço do <b>dono</b> (<code>postgresql://</code>, tem a senha). Ele fica <b>só neste aparelho</b> e nunca entra no projeto. Só cria ou acrescenta — nunca apaga.</p>' +
-      (dono ? '<p class="mut">🔑 Endereço do dono guardado neste aparelho ✅ <button class="btn small" id="lg-dono-troca">Trocar</button></p>' : '<input id="lg-dono" type="password" placeholder="postgresql://usuario:senha@ep-….neon.tech/neondb?sslmode=require" autocomplete="off"><div class="ln"><button class="btn" id="lg-dono-ok">💾 Guardar neste aparelho</button></div>') +
+      (dono ? '<p class="mut">🔑 Endereço do dono guardado neste aparelho ✅ <button class="btn small" id="lg-dono-troca">Trocar</button></p>' : '<input id="lg-dono" type="password" placeholder="postgresql://USUARIO-E-SENHA@ep-….neon.tech/neondb?sslmode=require" autocomplete="off"><div class="ln"><button class="btn" id="lg-dono-ok">💾 Guardar neste aparelho</button></div>') +
       '<div class="ln"><button class="btn primary" id="lg-criar"' + (spec.tabelas.length ? '' : ' disabled') + '>✅ Criar as tabelas no banco</button></div><div id="lg-m3" class="mut"></div></div>' +
       '<div class="cx"><h3>4 · 📦 Pôr no projeto</h3><p class="mut">Põe a pasta <code>banco/</code> (motor, tela de entrar, endereços públicos, LEIA-ME para a IA) e liga no <code>index.html</code>.</p>' +
       '<div class="ln"><button class="btn primary" id="lg-por">📦 Pôr no projeto</button></div><div id="lg-m4" class="mut"></div></div>';

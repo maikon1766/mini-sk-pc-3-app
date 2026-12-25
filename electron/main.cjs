@@ -162,6 +162,14 @@ ipcMain.handle('buscar-web', async (_e, u) => {
     return { ok: r.ok, texto: r.ok ? t : 'HTTP ' + r.status };
   } catch (e) { return { ok: false, texto: e.message }; }
 });
+// 🟩 Supabase pelo programa (o navegador sozinho às vezes é barrado). Só o endereço oficial da API.
+ipcMain.handle('supabase-sql', async (_e, u, auth, corpo) => {
+  try {
+    if (!/^https:\/\/api\.supabase\.com\/v1\/projects\/[a-z0-9]+\/database\/query$/i.test(String(u || ''))) return { erro: 'endereço não permitido' };
+    const r = await fetch(String(u), { method: 'POST', signal: AbortSignal.timeout(60000), headers: { Authorization: String(auth || ''), 'Content-Type': 'application/json' }, body: String(corpo || '') });
+    return { status: r.status, texto: await r.text() };
+  } catch (e) { return { erro: e.message }; }
+});
 // 📂 abrir a pasta do projeto no Explorador do Windows (só dentro de Documentos\Mini-SK)
 ipcMain.handle('abrir-pasta', (_e, p) => { const alvo = path.resolve(String(p || CASA)); if (alvo !== CASA && !alvo.startsWith(CASA + path.sep)) return 'fora'; fs.mkdirSync(alvo, { recursive: true }); return shell.openPath(alvo); });
 ipcMain.handle('desligar-ollama', () => new Promise((ok) => {

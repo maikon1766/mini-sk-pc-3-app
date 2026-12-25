@@ -515,7 +515,7 @@ public class MainActivity extends Activity {
             in.close();
             String html = new String(b.toByteArray(), StandardCharsets.UTF_8);
             // 🧷 sem chiclete: nenhuma parte da tela estica quando chega no fim (05/12-F)
-            String tag = "<style>html,body,*{overscroll-behavior:none!important}</style><script src=\\"/assets/__ponte.js\\"></script>";
+            String tag = "<style>html,body,*{overscroll-behavior:contain!important}</style><script src=\\"/assets/__ponte.js\\"></script>";
             String baixo = html.toLowerCase();
             int i = baixo.indexOf("<head");
             if (i >= 0) { int f = baixo.indexOf('>', i); html = html.substring(0, f + 1) + tag + html.substring(f + 1); }

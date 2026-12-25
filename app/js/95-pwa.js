@@ -272,7 +272,7 @@
       '  <link rel="icon" href="favicon.ico" sizes="any">\n' +
       '  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">\n' +
       '  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n' +
-      "  <script>\n    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {\n      addEventListener('load', function () { (function(){return new Promise(function(){})})('service-worker.js').catch(function (e) { console.warn('Service worker:', e); }); });\n    }\n  </script>\n" +
+      "  <script>\n    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {\n      addEventListener('load', function () { navigator.serviceWorker.register('service-worker.js').catch(function (e) { console.warn('Service worker:', e); }); });\n    }\n  </script>\n" +
       '  <!-- PWA:fim -->\n';
     if (!/<html/i.test(html)) html = '<!doctype html>\n<html lang="pt-BR">\n<head>\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
     fs().write(page, patchHead(html, block));

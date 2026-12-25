@@ -1,10 +1,9 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<script id="sem-cache">if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(k){k.forEach(function(n){caches.delete(n)})}).catch(function(){});</script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<style id="tela-firme">html{height:100%;overflow:hidden;overscroll-behavior:auto!important}body{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}</style><script id="tela-firme-guarda">(function(){var K="tela-firme:desligada";function desligar(){var s=document.getElementById("tela-firme");if(s)s.remove();var n=document.createElement("style");n.textContent="html,body{overscroll-behavior:auto!important}";(document.head||document.documentElement).appendChild(n);}try{if(localStorage.getItem(K)==="1"){desligar();return;}}catch(e){}var y0=0,el=null,p0=0,falhas=0;function rol(n){for(;n&&n.nodeType===1;n=n.parentElement){var c=getComputedStyle(n);if(/(auto|scroll)/.test(c.overflowY)&&n.scrollHeight>n.clientHeight+2)return n;}return null;}addEventListener("touchstart",function(e){if(e.touches.length!==1){el=null;return;}y0=e.touches[0].clientY;el=rol(e.target);p0=el?el.scrollTop:0;},{passive:true,capture:true});addEventListener("touchend",function(e){if(!el)return;var dy=e.changedTouches[0].clientY-y0;if(Math.abs(dy)<60)return;var a=el,pp=p0,max=a.scrollHeight-a.clientHeight,podia=dy<0?pp<max-2:pp>2;if(!podia)return;setTimeout(function(){if(Math.abs(a.scrollTop-pp)<1){falhas++;if(falhas>=2){try{localStorage.setItem(K,"1")}catch(x){}desligar();}}else falhas=0;},300);},{passive:true,capture:true});})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<style id="casca-cacabug">/* 24/12-B: a casca EXATA do Caça-Bug — a página fica PARADA e FIXA (não tem borda para esticar); só as listas de dentro rolam. Sem guarda aqui: a guarda compartilhava um "interruptor" com todas as páginas da pasta e deixava tudo esticando. */html{height:100%;overflow:hidden;overscroll-behavior:auto}body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:contain}</style>
 
 <title>Mini SK</title>
 <link rel="stylesheet" href="css/app.css">
@@ -20,7 +19,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <script>
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      addEventListener('load', function () { (function(){return new Promise(function(){})})('service-worker.js').catch(function (e) { console.warn('Service worker:', e); }); });
+      addEventListener('load', function () { navigator.serviceWorker.register('service-worker.js').catch(function (e) { console.warn('Service worker:', e); }); });
     }
   </script>
   <!-- PWA:fim -->
@@ -29,7 +28,7 @@
   <header id="top">
     <button class="icon-btn" id="btn-tree" title="Arquivos (Ctrl+B)" aria-label="Mostrar ou esconder arquivos">☰</button>
     <button class="proj-name" id="proj-name" title="Trocar de projeto">Mini SK</button>
-    <span class="versao-chip" id="versao-chip" title="Versão do Mini SK">v11/12-C</span>
+    <span class="versao-chip" id="versao-chip" title="Versão do Mini SK">v24/12-C</span>
     <span class="save-ind" id="save-ind" aria-live="polite"></span>
     <button class="icon-btn rolar" id="top-esq" title="Ver os botões da esquerda" aria-label="Rolar para a esquerda">◀</button>
     <nav class="top-tools" aria-label="Painéis">
@@ -128,7 +127,10 @@
   <script src="js/90-github.js"></script>
   <script src="js/91c-projetos-gh.js"></script>
   <script src="js/91-acoes.js"></script>
-  <script src="js/92-playground.js"></script>
+  <script src="js/lib/nome-por-dentro.js"></script>
+<script src="js/lib/sk-banco.js"></script>
+<script src="js/lib/sk-banco-src.js"></script>
+<script src="js/92-playground.js"></script>
   <script src="js/93-conversa.js"></script>
   <script src="js/94-fatiador.js"></script>
   <script src="js/95-pwa.js"></script>
@@ -161,7 +163,15 @@
 <script src="js/98h-suas.js"></script>
 <script src="js/lib/oficina-motor.js"></script>
 <script src="js/lib/receitas-prontas.js"></script>
-<script src="js/98i-oficina.js"></script>
+<script src="js/lib/receitas-leitor.js"></script>
+<script src="js/lib/receitas-guardar.js"></script>
+<script src="js/lib/sk-backup.js"></script>
+  <script src="js/98i-oficina.js"></script>
+<script src="js/98j-banco-playground.js"></script>
+  <script src="js/98k-versao-pronta.js"></script>
+  <script src="js/lib/junto-app-src.js"></script>
+  <script src="js/98l-juntar.js"></script>
+  <script src="js/lib/tabelas-apps-sql.js"></script>
   <script src="js/87-banco.js"></script>
   <script src="js/87b-esquema.js"></script>
   <script src="js/lib/banco-kit.js"></script>
@@ -172,6 +182,8 @@
   <script src="js/lib/voz-conversa.js"></script>
   <script src="js/81c-saldo-voz.js"></script>
   <script src="js/99-app.js"></script>
+  <script src="js/99b-ia-flutuante.js"></script>
+  <script src="js/99c-criar-com-ia.js"></script>
 <script>window.TEMA_APP = { id: 'minisk', barra: '#top', padrao: 'escuro', classe: 'icon-btn', antesDe: '#top-dir', cores: {
   escuro: null,
   claro: { '--bg': '#f5f7fb', '--bg2': '#ffffff', '--bg3': '#eef2f8', '--line': '#d2dae7', '--line2': '#b9c4d6', '--tx': '#17202f', '--mut': '#58657c', '--acc': '#2563eb', '--acc2': '#1d4ed8', '--ok': '#15803d', '--warn': '#a15c00', '--bad': '#c0262d' },

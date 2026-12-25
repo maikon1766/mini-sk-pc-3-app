@@ -65,7 +65,7 @@
   // painel (abre por cima de tudo)
   function painel(provAtual, modeloAtual) {
     const w = document.createElement('div');
-    w.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:none';
+    w.style.cssText = 'position:fixed;inset:0;z-index:9950;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;overscroll-behavior:contain';
     const pintar = () => {
       const d = ler(), s = d.s || {}, pa = prov(provAtual), pr = preco(pa, modeloAtual);
       const lista = [...new Set([pa, ...Object.keys(s), 'anthropic', 'gemini', 'openai', 'monica', 'openrouter', 'perplexity', 'deepseek'])].filter((p) => NOME[p] && !GRATIS[p]);

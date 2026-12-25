@@ -8,7 +8,7 @@
     if (document.getElementById('lv-wrap')) return;
     const w = document.createElement('div');
     w.id = 'lv-wrap'; w.className = 'modal-wrap'; w.style.padding = '0';
-    w.innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);overscroll-behavior:none">' +
+    w.innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);overscroll-behavior:contain">' +
       '<div class="panel-head" style="display:flex;align-items:center;gap:8px;padding:6px 10px"><b style="flex:1">🎯 Tocar e mudar</b><button class="icon-btn" data-x="1" aria-label="Fechar" title="Fechar">✕</button></div>' +
       '<iframe src="ferramentas/laboratorio-visual.html" title="Tocar e mudar" style="flex:1;border:0;width:100%" allow="clipboard-read; clipboard-write"></iframe></div>';
     w.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { w.remove(); try { SK.tree.render(); } catch (er) {} } });

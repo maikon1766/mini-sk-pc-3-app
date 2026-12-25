@@ -1,7 +1,7 @@
-// service-worker.js — gerado pelo Mini SK em 11/12/2026, 20:07:13
+// service-worker.js — gerado pelo Mini SK em 25/12/2026, 01:32:28
 // Não precisa mexer: ele guarda sozinho o que o app usa.
 const PREFIXO = 'sk-mini-sk-';
-const CACHE = PREFIXO + 'mxjlisor';
+const CACHE = PREFIXO + 'my2hv4xi';
 // Lista feita automaticamente (para funcionar sem internet logo após instalar)
 const GUARDAR = [
   "./",
@@ -37,7 +37,9 @@ const GUARDAR = [
   "./ferramentas/laboratorio-visual.html",
   "./ferramentas/mapeador.html",
   "./ferramentas/meu-projeto.html",
+  "./ferramentas/montar.py",
   "./ferramentas/passo-a-passo-neon.html",
+  "./ferramentas/um-por-um.html",
   "./icons/apple-touch-icon.png",
   "./icons/icon-16.png",
   "./icons/icon-32.png",
@@ -125,7 +127,12 @@ const GUARDAR = [
   "./js/98g-tudo.js",
   "./js/98h-suas.js",
   "./js/98i-oficina.js",
+  "./js/98j-banco-playground.js",
+  "./js/98k-versao-pronta.js",
+  "./js/98l-juntar.js",
   "./js/99-app.js",
+  "./js/99b-ia-flutuante.js",
+  "./js/99c-criar-com-ia.js",
   "./js/lib/acorn.min.js",
   "./js/lib/banco-kit.js",
   "./js/lib/cofre-arquivo.js",
@@ -133,9 +140,11 @@ const GUARDAR = [
   "./js/lib/ferr-embutidas.js",
   "./js/lib/guia-maikon.js",
   "./js/lib/jszip.min.js",
+  "./js/lib/junto-app-src.js",
   "./js/lib/lab/30-analise.js",
   "./js/lib/lab/50-comparar.js",
   "./js/lib/nacl-fast.min.js",
+  "./js/lib/nome-por-dentro.js",
   "./js/lib/oficina-motor.js",
   "./js/lib/picotador/00-base.js",
   "./js/lib/picotador/10-ler.js",
@@ -144,15 +153,21 @@ const GUARDAR = [
   "./js/lib/plano-core.js",
   "./js/lib/ponte-termux.cjs.txt",
   "./js/lib/receita-core.js",
+  "./js/lib/receitas-guardar.js",
+  "./js/lib/receitas-leitor.js",
   "./js/lib/receitas-prontas.js",
   "./js/lib/saldo-comum.js",
   "./js/lib/selar.js",
+  "./js/lib/sk-backup.js",
+  "./js/lib/sk-banco-src.js",
+  "./js/lib/sk-banco.js",
   "./js/lib/suas/comparador.js",
   "./js/lib/suas/corretor.js",
   "./js/lib/suas/faxina.js",
   "./js/lib/suas/laboratorio.js",
   "./js/lib/suas/lista.js",
   "./js/lib/suas/organizador.js",
+  "./js/lib/tabelas-apps-sql.js",
   "./js/lib/voz-conversa.js",
   "./js/tema.js",
   "./LEIA-ME.md",

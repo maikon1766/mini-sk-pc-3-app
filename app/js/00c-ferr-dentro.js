@@ -21,7 +21,10 @@
     'if(G[h]){baixar(n,G[h]);return true;}if(h.indexOf("data:")===0){fetch(h).then(function(r){return r.blob();}).then(function(b){baixar(n,b);});return true;}return false;}' +
     'var K=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(tenta(this))return;return K.apply(this,arguments);};' +
     'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[download]");if(a&&tenta(a)){e.preventDefault();e.stopPropagation();}},true);' +
-    '})();<\/script>';
+    '})();<\/script>' +
+    // 24/12-C: igual ao Caça-Bug 2.36 — ferramenta sem "porta" própria recebe pelo campo de abrir arquivo dela
+    '<script>window.addEventListener("load",function(){setTimeout(function(){if(window.__hub)return;function campo(){var l=[].slice.call(document.querySelectorAll("input[type=file]")).filter(function(i){return !i.hasAttribute("webkitdirectory")});return l.filter(function(i){return /zip/i.test(i.accept||"")})[0]||l.filter(function(i){return !i.accept})[0]||l[0]||null}' +
+    'if(!campo())return;window.__hub={generico:true,abrir:function(f){var i=campo();var d=new DataTransfer();d.items.add(f);i.files=d.files;i.dispatchEvent(new Event("change",{bubbles:true}));i.dispatchEvent(new Event("input",{bubbles:true}));return Promise.resolve(true)}}},400)})<\/script>';
   function trocar(fr) {
     var src = fr.getAttribute('src') || '';
     var cam = src.replace(/^\.\//, '').split(/[?#]/)[0];

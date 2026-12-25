@@ -8,7 +8,7 @@ window.SK = window.SK || {};
   'use strict';
 
   SK.version = '2026.11.15-i';
-  SK.versaoTexto = '09/12-A — ⭐ Suas ferramentas no 🧰 (Comparador Jurídico, Corretor de Tela, Organizador, Laboratório, Faxina) e 📦 Mandar o projeto em toda ferramenta. Se travar, a tela se solta sozinha (também as listas de dentro).';
+  SK.versaoTexto = '24/12-C — 🧩 ferramentas remontadas em JS (montar.py), com 📥 Mandar o projeto em cada uma; o PWA não é mais apagado ao abrir ferramenta. Antes: 24/12-B — página FIXA igual o Caça-Bug (não estica e não trava); 🪶 chat livre leve; 🔁 Um por Um dentro; PWA. Antes: ⭐ Suas ferramentas no 🧰 (Comparador Jurídico, Corretor de Tela, Organizador, Laboratório, Faxina) e 📦 Mandar o projeto em toda ferramenta. Se travar, a tela se solta sozinha (também as listas de dentro).';
   SK.$ = (s, r) => (r || document).querySelector(s);
   SK.$$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   SK.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

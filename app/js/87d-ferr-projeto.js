@@ -1,6 +1,6 @@
 /* Mini SK — 87d-ferr-projeto.js · 🆕 FERRAMENTAS QUE USAM O PROJETO ABERTO (30/11)
    Entram no mesmo 🧰 de sempre, numa faixa no topo "🆕 Com o projeto aberto":
-   🗺 Mapeador · 🔬 Dissecador · ✂️ Dividir e Juntar · 🚀 Meu Projeto.
+   🗺 Mapeador · 🔬 Dissecador · ✂️ Dividir e Juntar · 🔁 Um por Um (24/12) · 🚀 Meu Projeto.
    Abrem em tela cheia; o botão azul lá em cima usa o projeto (ou o arquivo) aberto — sem exportar zip.
    Também: SK.ferramentas.mandarParaIA(nome, texto) — o 🗄 Banco usa para mandar o esquema para a 🤖 IA. */
 (function (SK) {
@@ -10,6 +10,7 @@
     { id: 'mapa', icone: '🗺', nome: 'Mapeador de Projeto', arq: 'mapeador.html', acao: '📂 Mapear o projeto aberto', desc: 'Quem usa quem: entrada, hubs, API, soltos, imports quebrados. Entende @/ e @shared/ da Replit. 📑 Relatório com rotas e tabelas.' },
     { id: 'dis', icone: '🔬', nome: 'Dissecador de Código', arq: 'dissecador.html', acao: '📄 Dissecar o arquivo aberto', desc: 'Arquivo grande vira índice + blocos. 🤖 Explicar usa a sua IA.' },
     { id: 'dj', icone: '✂️', nome: 'Dividir e Juntar', arq: 'dividir-juntar.html', acao: '🧩 Juntar o projeto aberto num HTML', desc: 'Projeto → 1 HTML, HTML → projeto, arquivo grande → partes, partes → 1 arquivo. Sem Python.' },
+    { id: 'upu', icone: '🔁', nome: 'Um por Um (chat leve e econômico)', arq: 'um-por-um.html', acao: '📥 Levar o projeto aberto', desc: 'O seu chat econômico, SEPARADO do sistema do Mini SK: só vai o que você escreve. 🧰 Kit, 👁 Testar, 🗜 resumo, terminal. Use para perguntar; a 🤖 IA do Mini SK fica para as tarefas.' },
     { id: 'mp', icone: '🚀', nome: 'Meu Projeto (levar para PC/Termux)', arq: 'meu-projeto.html', acao: '📥 Trazer o projeto aberto', desc: 'Gera setup.bat (Windows) e setup.sh (Termux) que criam TODOS os arquivos e já abrem o app.' },
   ];
   let camada = null;
@@ -53,6 +54,7 @@
     if (f.id === 'mapa') return (await espera(w, '__mapeador')).abrir([await projetoComoArquivo()]);
     if (f.id === 'dj') return (await espera(w, '__dj')).juntar([await projetoComoArquivo()]);
     if (f.id === 'mp') return (await espera(w, '__mp')).importar([await projetoComoArquivo()]);
+    if (f.id === 'upu') { await espera(w, 'U'); const i = w.document.querySelector('#pj-f'); if (!i) throw new Error('o Um por Um ainda não abriu'); const dt = new w.DataTransfer(); dt.items.add(await projetoComoArquivo()); i.files = dt.files; i.dispatchEvent(new w.Event('change', { bubbles: true })); try { w.U.abrirAba('projeto'); } catch (e) {} SK.toast('🔁 Projeto levado para o Um por Um.', 'ok'); return; }
     if (f.id === 'dis') {
       const p = SK.editor && SK.editor.current, t = p && SK.fs.read(p);
       if (typeof t !== 'string') throw new Error('Abra um arquivo de texto no editor primeiro.');

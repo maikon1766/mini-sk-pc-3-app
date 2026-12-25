@@ -1,5 +1,7 @@
 /* 23/11: SEM "ESTICAR IGUAL CHICLETE" — o Android estica a tela quando passa da ponta (e às vezes trava esticado). Isto desliga em tudo. */
-html, body, * { overscroll-behavior: none; }
+/* 24/12: receita do Caça-Bug — NUNCA "none" em tudo (no celular do Maikon isso CONGELA). A raiz fica parada; o body segura o "vazamento" (contain). */
+html { height: 100%; overflow: hidden; overscroll-behavior: auto; }
+body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: contain; }
 
 /* =========================================================================
    Mini SK — app.css   (tema escuro, celular e computador)

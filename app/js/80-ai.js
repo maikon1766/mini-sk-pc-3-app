@@ -353,7 +353,11 @@
     if (SK.pref.get('aiGuia', false) || SOBRE_APPS.test(pergunta || '')) return '\n' + GuiaMaikon.texto + '\n';
     return '\nGUIA: o usuário tem outros apps próprios (Meu Chat, SK Jurídico, Laboratório, Laboratório 2, Caça-Bug, Colecionador, Colador). Se ele perguntar de algum, o guia completo vem junto na próxima pergunta.\n';
   }
+  // 🪶 24/12: CHAT LIVRE LEVE — no chat livre vai SÓ o que você escreveu (+ 1 linha de idioma). Sem regras longas, sem guia.
+  // Economiza crédito e a IA não "fala igual prancheta". Desligue no 🪶 se quiser as regras de volta.
+  const livreLeve = () => SK.pref.get('aiLivreLeve', true);
   function systemPrompt(pergunta) {
+    if (freeMode && livreLeve()) { const meu = String(SK.pref.get('aiSistemaLivre', '') || '').trim(); return meu || 'Responda em português do Brasil, de forma simples e direta.'; }
     if (ollamaNoCelular()) return systemPromptLeve();
     const base = 'Você é a assistente de programação do Mini SK. Responda SEMPRE em português do Brasil, de forma simples (o usuário não é programador).\n\n' +
       'REGRAS DE CONVERSA (obrigatórias):\n' +
@@ -801,6 +805,7 @@
       '<select class="inp" id="ai-key" aria-label="Qual chave usar"></select>' +
       '<button class="btn small" id="ai-keys-btn">⚙️ Chaves</button>' +
       '<label class="chk"><input type="checkbox" id="ai-free"> Chat livre</label>' +
+      '<label class="chk" title="No chat livre vai só o que você escreve (sem regras longas e sem guia): gasta bem menos"><input type="checkbox" id="ai-c-leve"' + (SK.pref.get('aiLivreLeve', true) ? ' checked' : '') + '> 🪶 Livre leve</label>' +
       '<label class="chk"><input type="checkbox" id="ai-speak"> 🔊 Falar</label>' +
       '<label class="chk" title="Se a IA bater o limite do dia (comum nas grátis), passa sozinho para a próxima chave da lista"><input type="checkbox" id="ai-revezar"> 🔁 Revezar grátis</label>' +
       '<label class="chk" title="A IA pode pesquisar no DuckDuckGo (grátis) e abrir os links que você colar"><input type="checkbox" id="ai-web"> 🌐 Internet</label>' +
@@ -849,6 +854,7 @@
     inputEl.addEventListener('input', SK.debounce(updateMeter, 300));
     SK.$('#ai-ctx', box).addEventListener('change', updateMeter);
     SK.$('#ai-c-term', box).addEventListener('change', (e) => SK.pref.set('aiCtxTerm', e.target.checked));
+    if (SK.$('#ai-c-leve', box)) SK.$('#ai-c-leve', box).addEventListener('change', (e) => { SK.pref.set('aiLivreLeve', e.target.checked); SK.toast(e.target.checked ? '🪶 Chat livre leve: vai só o que você escreve.' : 'Chat livre com as regras completas.', 'info'); });
     SK.$('#ai-c-guia', box).addEventListener('change', (e) => { SK.pref.set('aiGuia', e.target.checked); SK.toast(e.target.checked ? '🧭 Guia sempre ligado: a IA sabe de todos os seus apps em toda mensagem (gasta mais).' : '🧭 Guia econômico: só vai quando você pergunta de um app.'); });
     SK.$('#ai-perfil', box).onclick = () => {
       if (freeMode || !fs().project) return SK.toast('Abra um projeto primeiro.', 'error');
